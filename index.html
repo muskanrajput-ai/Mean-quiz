@@ -2581,10 +2581,19 @@
       }
     }
 
-    function sendToGoogleSheetsReliably(record) {
-      try {
-        const webhookUrl = (localStorage.getItem(STORAGE_SHEETS_URL_KEY) || '').trim();
-        if (!webhookUrl) return;
+   function sendToGoogleSheetsReliably(record) {
+  try {
+    // <-- YAHAN DALEIN (webhookUrl se pehle):
+    const sentSheetIdsKey = 'meanQuizSentSheetIds_v1';
+    const sentIds = JSON.parse(localStorage.getItem(sentSheetIdsKey) || '[]');
+    if (record && record.id && sentIds.includes(record.id)) return;
+    if (record && record.id) {
+      sentIds.push(record.id);
+      localStorage.setItem(sentSheetIdsKey, JSON.stringify(sentIds.slice(-500)));
+    }
+
+    const webhookUrl = (localStorage.getItem(STORAGE_SHEETS_URL_KEY) || '').trim();
+    if (!webhookUrl) return; 
 
         const payloadObj = {
           id: record.id,
